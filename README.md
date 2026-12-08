@@ -2,7 +2,7 @@
 
 **VulnScan-StaticAudit** is a zero-dependency Python static security code and secret scanner packaged with a command-line interface, a Vercel Python serverless API, and an interactive web audit dashboard.
 
-- **Live Demo:** `https://vulnscan-staticaudit.vercel.app` *(replace with your deployed Vercel URL)*
+- **Live Demo:** https://vulnscan-staticadit.vercel.app
 
 ---
 
