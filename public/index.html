@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VulnScan-StaticAudit — Python AST &amp; Secret Security Scanner</title>
+    <meta
+      name="description"
+      content="Static security code and secret scanner for Python source and configuration files using AST inspection, regex signatures, and Shannon entropy."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#workbench" class="brand">VulnScan-StaticAudit</a>
+        <nav class="topnav" aria-label="Primary">
+          <a href="#workbench" class="nav-link">Workbench</a>
+          <a href="#findings-panel" class="nav-link">Findings</a>
+          <a href="#rules-section" class="nav-link">CWE Matrix</a>
+          <a href="#cli-section" class="nav-link">CLI Guide</a>
+        </nav>
+        <button id="header-scan-btn" type="button" class="btn btn-primary">
+          Run Audit
+        </button>
+      </div>
+    </header>
+
+    <main id="workbench" class="container main-content">
+      <section class="intro-band">
+        <div class="intro-copy">
+          <h1>Static Security &amp; Secret Audit</h1>
+          <p class="intro-subtitle">
+            Inspect Python source and configuration files via AST traversal, credential signatures, and Shannon entropy analysis with CWE mappings.
+          </p>
+        </div>
+        <div class="preset-group" aria-label="Sample code presets">
+          <span class="preset-label">Load Sample</span>
+          <div class="preset-buttons">
+            <button type="button" class="btn btn-secondary preset-btn is-active" data-preset="flask">
+              Vulnerable Flask Route
+            </button>
+            <button type="button" class="btn btn-secondary preset-btn" data-preset="secrets">
+              Leaked Secrets &amp; Tokens
+            </button>
+            <button type="button" class="btn btn-secondary preset-btn" data-preset="clean">
+              Clean Hardened Code
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="kpi-grid" aria-label="Scan summary metrics">
+        <article class="kpi-card">
+          <div class="kpi-label">Security Grade</div>
+          <div class="kpi-value-row">
+            <span id="kpi-grade" class="kpi-value mono">--</span>
+            <span id="kpi-status-badge" class="sev-badge sev-neutral">READY</span>
+          </div>
+          <div id="kpi-grade-meta" class="kpi-meta">Awaiting scan input</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Risk Score</div>
+          <div class="kpi-value-row">
+            <span id="kpi-score" class="kpi-value mono">0</span>
+            <span class="kpi-unit mono">/ 100</span>
+          </div>
+          <div class="risk-meter" aria-hidden="true">
+            <div id="risk-meter-fill" class="risk-meter-fill"></div>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Total Findings</div>
+          <div class="kpi-value-row">
+            <span id="kpi-total" class="kpi-value mono">0</span>
+          </div>
+          <div id="kpi-coverage" class="kpi-meta mono">0 files · 0 lines</div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Critical &amp; High</div>
+          <div class="kpi-value-row">
+            <span id="kpi-urgent" class="kpi-value mono">0</span>
+          </div>
+          <div id="kpi-breakdown" class="kpi-meta mono">0 Critical · 0 High · 0 Med · 0 Low</div>
+        </article>
+      </section>
+
+      <section class="workbench-grid">
+        <div class="panel editor-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">Source &amp; Config Input</h2>
+              <span id="editor-stats" class="panel-meta mono">0 lines · 0 chars</span>
+            </div>
+            <div class="editor-controls">
+              <label for="filename-select" class="sr-only">Target file type</label>
+              <select id="filename-select" class="select-control mono" aria-label="Target filename">
+                <option value="vulnerable_app.py">vulnerable_app.py (.py)</option>
+                <option value=".env">.env (.env)</option>
+                <option value="settings.json">settings.json (.json)</option>
+                <option value="deploy.yml">deploy.yml (.yml)</option>
+              </select>
+              <button id="clear-btn" type="button" class="btn btn-ghost">Clear</button>
+              <button id="scan-btn" type="button" class="btn btn-primary">Scan Code</button>
+            </div>
+          </div>
+
+          <div class="editor-shell">
+            <div id="editor-gutter" class="editor-gutter mono" aria-hidden="true">1</div>
+            <textarea
+              id="code-input"
+              class="code-textarea mono"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              aria-label="Source code or configuration to scan"
+              placeholder="Paste Python source code, .env credentials, JSON, or YAML configuration here..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div id="findings-panel" class="panel findings-panel">
+          <div class="panel-header findings-header">
+            <div class="panel-title-group">
+              <h2 class="panel-title">Audit Findings</h2>
+              <span id="findings-count-meta" class="panel-meta mono">0 visible</span>
+            </div>
+            <div class="export-actions">
+              <button id="export-json-btn" type="button" class="btn btn-secondary" disabled>
+                Export JSON
+              </button>
+              <button id="export-md-btn" type="button" class="btn btn-secondary" disabled>
+                Export Markdown
+              </button>
+            </div>
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="segmented-filters" role="group" aria-label="Filter findings by severity">
+              <button type="button" class="filter-tab is-active" data-severity="ALL">All</button>
+              <button type="button" class="filter-tab" data-severity="CRITICAL">Critical</button>
+              <button type="button" class="filter-tab" data-severity="HIGH">High</button>
+              <button type="button" class="filter-tab" data-severity="MEDIUM">Medium</button>
+              <button type="button" class="filter-tab" data-severity="LOW">Low</button>
+            </div>
+            <label for="finding-search" class="sr-only">Search findings</label>
+            <input
+              id="finding-search"
+              type="search"
+              class="search-input"
+              placeholder="Filter by CWE, rule, or line..."
+            />
+          </div>
+
+          <div id="error-banner" class="notice-banner notice-error" hidden></div>
+          <div id="parser-banner" class="notice-banner notice-warn" hidden></div>
+
+          <div id="findings-list" class="findings-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="rules-section" class="reference-section">
+        <div class="section-heading">
+          <h2>Detection Rule &amp; CWE Matrix</h2>
+          <p>Static AST visitors, credential signatures, and Shannon entropy heuristics evaluated during each audit.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="rules-table">
+            <thead>
+              <tr>
+                <th>Rule ID</th>
+                <th>Vulnerability / Secret Check</th>
+                <th>Severity</th>
+                <th>CWE</th>
+                <th>Category</th>
+              </tr>
+            </thead>
+            <tbody id="rules-table-body">
+              <tr>
+                <td colspan="5" class="table-empty">Loading rule catalog...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="cli-section" class="reference-section">
+        <div class="section-heading">
+          <h2>CLI &amp; CI/CD Usage</h2>
+          <p>Run the zero-dependency Python CLI locally or enforce security gates inside automated build pipelines.</p>
+        </div>
+        <div class="cli-grid">
+          <article class="cli-card">
+            <h3>Directory Scan &amp; Reports</h3>
+            <pre class="cli-code mono">python3 cli.py sample_targets/ --json-out audit.json --md-out audit.md</pre>
+          </article>
+          <article class="cli-card">
+            <h3>CI Pipeline Gate</h3>
+            <pre class="cli-code mono">python3 cli.py src/ --min-severity MEDIUM --fail-on-high</pre>
+          </article>
+          <article class="cli-card">
+            <h3>Automated Test Suite</h3>
+            <pre class="cli-code mono">python3 -m unittest test_vulnscan.py -v</pre>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>VulnScan-StaticAudit</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>Python Standard Library AST &amp; Shannon Entropy Engine</span>
+      </div>
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
